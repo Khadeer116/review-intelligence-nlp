@@ -12,6 +12,7 @@ mlflow.db-shm
 mlflow.db-wal
 
 data/raw/*
+!data/raw/*.dvc
 data/processed/*
 
 artifacts/*.joblib
