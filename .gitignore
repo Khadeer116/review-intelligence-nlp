@@ -21,3 +21,5 @@ artifacts/*.model
 artifacts/*.png
 
 .vscode/
+
+artifacts/*.joblib
