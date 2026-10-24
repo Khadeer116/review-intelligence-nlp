@@ -1,0 +1,11 @@
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: review-intelligence-api
+    container_name: review-intelligence-container
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
