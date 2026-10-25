@@ -153,7 +153,7 @@ review = st.text_area(
 if st.button(
     "🔍 Analyze Review",
     type="primary",
-    width="stretch",
+    use_container_width=True,
     key="analyze_single"
 ):
     if not review.strip():
@@ -234,7 +234,7 @@ if "review_result" in st.session_state:
             st.markdown("##### Aspect-level findings")
             st.dataframe(
                 df,
-                width="stretch",
+                use_container_width=True,
                 hide_index=True
             )
 
@@ -291,7 +291,7 @@ if uploaded_file is not None:
             elif st.button(
                 "🚀 Analyze All Reviews",
                 type="primary",
-                width="stretch",
+                use_container_width=True,
                 key="analyze_batch"
             ):
                 records = []
@@ -380,7 +380,7 @@ if "batch_results" in st.session_state:
 
     st.dataframe(
         results_df,
-        width="stretch",
+        use_container_width=True,
         hide_index=True
     )
 
@@ -415,7 +415,7 @@ if "batch_results" in st.session_state:
         data=csv_data,
         file_name="review_analysis_results.csv",
         mime="text/csv",
-        width="stretch"
+        use_container_width=True
     )
 
 st.divider()
