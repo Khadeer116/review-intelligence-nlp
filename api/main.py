@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from pydantic import BaseModel
+from prometheus_fastapi_instrumentator import Instrumentator
 from src.features.aspect_extraction import analyze_review
 
 app = FastAPI(
@@ -8,6 +9,8 @@ app = FastAPI(
     description="Aspect extraction and aspect sentiment analysis",
     version="1.0.0"
 )
+
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 
 class ReviewRequest(BaseModel):
