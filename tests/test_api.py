@@ -1,4 +1,3 @@
-
 from fastapi.testclient import TestClient
 from api.main import app
 
@@ -41,3 +40,19 @@ def test_analyze_endpoint():
 def test_invalid_request():
     response = client.post("/analyze", json={})
     assert response.status_code == 422
+
+
+def test_nlp_pipeline_endpoint():
+    response = client.post(
+        "/nlp/pipeline",
+        json={
+            "review": "The headphones have clear sound but keep disconnecting."
+        }
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "tokens" in data
+    assert "stemmed_tokens" in data
+    assert "lemmatized_tokens" in data
+    assert "ml_sentiment" in data
+    assert "aspects" in data

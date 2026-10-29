@@ -1,16 +1,18 @@
-
 from fastapi import FastAPI
 from pydantic import BaseModel
-from prometheus_fastapi_instrumentator import Instrumentator
-from src.features.aspect_extraction import analyze_review
+from src.features.nlp_pipeline import pipeline
 
 app = FastAPI(
     title="Customer Review Intelligence API",
-    description="Aspect extraction and aspect sentiment analysis",
-    version="1.0.0"
+    description="Aspect extraction, NLP preprocessing, and sentiment analysis",
+    version="1.1.0"
 )
 
-Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+try:
+    from prometheus_fastapi_instrumentator import Instrumentator
+    Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+except ImportError:
+    pass
 
 
 class ReviewRequest(BaseModel):
@@ -20,7 +22,14 @@ class ReviewRequest(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "Customer Review Intelligence API is running"
+        "message": "Customer Review Intelligence API is running",
+        "nlp_techniques": [
+            "NLTK: Tokenization, stop-word removal, and stemming",
+            "spaCy: Lemmatization and POS analysis",
+            "Scikit-learn: TF-IDF feature extraction",
+            "Machine Learning: Sentiment classification",
+            "Rule & Lexicon: Aspect-based sentiment analysis"
+        ]
     }
 
 
@@ -33,16 +42,27 @@ def health():
 
 @app.post("/analyze")
 def analyze(request: ReviewRequest):
-    results = analyze_review(request.review)
+    analysis = pipeline.full_nlp_analysis(request.review)
 
     return {
         "review": request.review,
+        "overall_sentiment": analysis["ml_sentiment"]["sentiment"],
+        "sentiment_score": analysis["ml_sentiment"]["score"],
+        "confidence": analysis["ml_sentiment"].get("confidence"),
         "aspects": [
             {
                 "aspect": item["aspect"],
                 "sentiment": item["sentiment"],
                 "sentence": item["sentence"]
             }
-            for item in results
+            for item in analysis["aspects"]
         ]
     }
+
+
+@app.post("/nlp/pipeline")
+def nlp_pipeline_endpoint(request: ReviewRequest):
+    """
+    Returns step-by-step results of all NLP techniques
+    """
+    return pipeline.full_nlp_analysis(request.review)

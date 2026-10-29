@@ -1,9 +1,9 @@
-
 fastapi
 uvicorn[standard]
 pydantic
 pandas
 scikit-learn
+nltk
 mlflow
 dvc
 httpx
